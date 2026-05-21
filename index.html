@@ -1,0 +1,2152 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PAWA BAKERY Cashier Training</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+            color: #333;
+        }
+
+        .container {
+            max-width: 600px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+            overflow: hidden;
+        }
+
+        .header {
+            background: linear-gradient(135deg, #FF6B35 0%, #F7931E 100%);
+            padding: 30px 20px;
+            text-align: center;
+            position: relative;
+        }
+
+        .logo {
+            max-width: 200px;
+            height: auto;
+            margin-bottom: 15px;
+        }
+
+        .header h1 {
+            color: white;
+            font-size: 24px;
+            margin-bottom: 5px;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.2);
+        }
+
+        .header p {
+            color: rgba(255,255,255,0.95);
+            font-size: 14px;
+        }
+
+        .language-selector {
+            position: absolute;
+            top: 15px;
+            right: 15px;
+        }
+
+        .language-selector select {
+            background: rgba(255,255,255,0.95);
+            color: #FF6B35;
+            border: 2px solid white;
+            padding: 8px 12px;
+            border-radius: 8px;
+            font-weight: bold;
+            font-size: 14px;
+            cursor: pointer;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.2);
+            transition: all 0.3s;
+        }
+
+        .language-selector select:hover {
+            background: white;
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(0,0,0,0.3);
+        }
+
+        .form-section {
+            padding: 25px 20px;
+            background: #f8f9fa;
+            border-bottom: 1px solid #e0e0e0;
+        }
+
+        .form-group {
+            margin-bottom: 15px;
+        }
+
+        .form-group label {
+            display: block;
+            font-weight: 600;
+            margin-bottom: 8px;
+            color: #444;
+            font-size: 14px;
+        }
+
+        .form-group input {
+            width: 100%;
+            padding: 12px 15px;
+            border: 2px solid #ddd;
+            border-radius: 10px;
+            font-size: 16px;
+            transition: all 0.3s;
+            text-transform: uppercase;
+        }
+
+        .form-group input:focus {
+            outline: none;
+            border-color: #FF6B35;
+            box-shadow: 0 0 0 3px rgba(255, 107, 53, 0.1);
+        }
+
+        .content {
+            padding: 20px;
+        }
+
+        .progress-bar {
+            background: #e0e0e0;
+            height: 8px;
+            border-radius: 10px;
+            overflow: hidden;
+            margin-bottom: 20px;
+        }
+
+        .progress-fill {
+            background: linear-gradient(90deg, #FF6B35 0%, #F7931E 100%);
+            height: 100%;
+            width: 0%;
+            transition: width 0.5s ease;
+        }
+
+        .stats {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 20px;
+            font-size: 14px;
+            color: #666;
+        }
+
+        .card-item {
+            background: white;
+            border: 2px solid #e0e0e0;
+            border-radius: 12px;
+            padding: 15px;
+            margin-bottom: 15px;
+            cursor: pointer;
+            transition: all 0.3s;
+            position: relative;
+        }
+
+        .card-item:hover {
+            border-color: #FF6B35;
+            transform: translateX(5px);
+            box-shadow: 0 4px 12px rgba(255, 107, 53, 0.1);
+        }
+
+        .card-item.completed {
+            background: #f0f9ff;
+            border-color: #4CAF50;
+        }
+
+        .card-item.completed::after {
+            content: "✓";
+            position: absolute;
+            right: 15px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: #4CAF50;
+            font-size: 24px;
+            font-weight: bold;
+        }
+
+        .card-number {
+            display: inline-block;
+            background: #FF6B35;
+            color: white;
+            width: 30px;
+            height: 30px;
+            line-height: 30px;
+            text-align: center;
+            border-radius: 50%;
+            margin-right: 10px;
+            font-weight: bold;
+            font-size: 14px;
+        }
+
+        .card-item.completed .card-number {
+            background: #4CAF50;
+        }
+
+        .card-title {
+            font-weight: 600;
+            color: #333;
+            font-size: 15px;
+            display: inline;
+        }
+
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.8);
+            z-index: 1000;
+            overflow-y: auto;
+            animation: fadeIn 0.3s;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+
+        .modal-content {
+            background: white;
+            max-width: 700px;
+            margin: 50px auto;
+            border-radius: 20px;
+            overflow: hidden;
+            animation: slideUp 0.4s;
+        }
+
+        @keyframes slideUp {
+            from { 
+                opacity: 0;
+                transform: translateY(50px);
+            }
+            to { 
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .modal-header {
+            background: linear-gradient(135deg, #FF6B35 0%, #F7931E 100%);
+            color: white;
+            padding: 20px;
+            position: relative;
+        }
+
+        .modal-header h2 {
+            font-size: 20px;
+            margin-bottom: 5px;
+        }
+
+        .modal-header .subtitle {
+            font-size: 14px;
+            opacity: 0.9;
+        }
+
+        .close-btn {
+            position: absolute;
+            right: 15px;
+            top: 15px;
+            background: rgba(255,255,255,0.2);
+            border: none;
+            color: white;
+            font-size: 28px;
+            cursor: pointer;
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.3s;
+        }
+
+        .close-btn:hover {
+            background: rgba(255,255,255,0.3);
+            transform: rotate(90deg);
+        }
+
+        .modal-body {
+            padding: 30px;
+            max-height: calc(100vh - 250px);
+            overflow-y: auto;
+        }
+
+        .modal-body h3 {
+            color: #FF6B35;
+            margin-top: 20px;
+            margin-bottom: 10px;
+            font-size: 18px;
+        }
+
+        .modal-body h3:first-child {
+            margin-top: 0;
+        }
+
+        .modal-body ul, .modal-body ol {
+            margin-left: 20px;
+            line-height: 1.8;
+            color: #555;
+        }
+
+        .modal-body li {
+            margin-bottom: 8px;
+        }
+
+        .modal-body p {
+            line-height: 1.7;
+            color: #555;
+            margin-bottom: 12px;
+        }
+
+        .modal-footer {
+            padding: 20px 30px;
+            background: #f8f9fa;
+            text-align: center;
+        }
+
+        .complete-btn {
+            background: linear-gradient(135deg, #4CAF50 0%, #45a049 100%);
+            color: white;
+            border: none;
+            padding: 15px 40px;
+            border-radius: 10px;
+            font-size: 16px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s;
+            box-shadow: 0 4px 12px rgba(76, 175, 80, 0.3);
+        }
+
+        .complete-btn:hover:not(:disabled) {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(76, 175, 80, 0.4);
+        }
+
+        .complete-btn:disabled {
+            background: #ccc;
+            cursor: not-allowed;
+            box-shadow: none;
+        }
+
+        .timer-section {
+            padding: 15px 20px;
+            background: #fff8f0;
+            text-align: center;
+            font-size: 14px;
+            color: #666;
+            border-top: 1px solid #e0e0e0;
+        }
+
+        .timer-label {
+            font-weight: 600;
+            color: #444;
+            margin-right: 10px;
+        }
+
+        .timer-value {
+            color: #FF6B35;
+            font-weight: bold;
+            font-size: 18px;
+        }
+
+        .submit-section {
+            padding: 20px;
+            text-align: center;
+        }
+
+        .submit-btn {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            padding: 18px 50px;
+            border-radius: 12px;
+            font-size: 18px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s;
+            box-shadow: 0 6px 20px rgba(102, 126, 234, 0.4);
+            width: 100%;
+            max-width: 300px;
+        }
+
+        .submit-btn:hover:not(:disabled) {
+            transform: translateY(-3px);
+            box-shadow: 0 8px 30px rgba(102, 126, 234, 0.5);
+        }
+
+        .submit-btn:disabled {
+            background: #ccc;
+            cursor: not-allowed;
+            box-shadow: none;
+        }
+
+        .submit-message {
+            margin-top: 15px;
+            color: #666;
+            font-size: 13px;
+        }
+
+        .success-modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.9);
+            z-index: 2000;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .success-content {
+            background: white;
+            padding: 50px 40px;
+            border-radius: 20px;
+            text-align: center;
+            max-width: 500px;
+            margin: 20px;
+            animation: bounceIn 0.6s;
+        }
+
+        @keyframes bounceIn {
+            0% { transform: scale(0.3); opacity: 0; }
+            50% { transform: scale(1.05); }
+            70% { transform: scale(0.9); }
+            100% { transform: scale(1); opacity: 1; }
+        }
+
+        .success-icon {
+            font-size: 80px;
+            color: #4CAF50;
+            margin-bottom: 20px;
+            animation: checkmark 0.8s;
+        }
+
+        @keyframes checkmark {
+            0% { transform: scale(0) rotate(0deg); }
+            50% { transform: scale(1.2) rotate(180deg); }
+            100% { transform: scale(1) rotate(360deg); }
+        }
+
+        .success-content h2 {
+            color: #333;
+            font-size: 28px;
+            margin-bottom: 15px;
+        }
+
+        .success-content .details {
+            background: #f8f9fa;
+            padding: 20px;
+            border-radius: 10px;
+            margin: 20px 0;
+            text-align: left;
+        }
+
+        .success-content .detail-item {
+            display: flex;
+            justify-content: space-between;
+            padding: 8px 0;
+            border-bottom: 1px solid #e0e0e0;
+        }
+
+        .success-content .detail-item:last-child {
+            border-bottom: none;
+        }
+
+        .success-content .detail-label {
+            font-weight: 600;
+            color: #666;
+        }
+
+        .success-content .detail-value {
+            color: #333;
+            font-weight: bold;
+        }
+
+        .success-content .message {
+            color: #4CAF50;
+            font-size: 18px;
+            font-weight: 600;
+            margin-top: 20px;
+        }
+
+        @media (max-width: 768px) {
+            .container {
+                border-radius: 0;
+            }
+            
+            .modal-content {
+                margin: 20px;
+                max-width: calc(100% - 40px);
+            }
+
+            .header h1 {
+                font-size: 20px;
+            }
+
+            .language-selector {
+                position: static;
+                text-align: center;
+                margin-top: 15px;
+            }
+        }
+
+        .note-box {
+            background: #fff8e1;
+            border-left: 4px solid #ffa726;
+            padding: 15px;
+            margin: 15px 0;
+            border-radius: 4px;
+        }
+
+        .note-box strong {
+            color: #f57c00;
+            display: block;
+            margin-bottom: 8px;
+        }
+
+        .highlight {
+            background: #e3f2fd;
+            padding: 2px 6px;
+            border-radius: 3px;
+            font-weight: 600;
+            color: #1976d2;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <img class="logo" src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 60'%3E%3Ctext x='100' y='35' font-family='Arial, sans-serif' font-size='28' font-weight='bold' fill='white' text-anchor='middle'%3EPAWA Bakery%3C/text%3E%3Ctext x='100' y='52' font-family='Arial, sans-serif' font-size='10' fill='white' text-anchor='middle'%3EEAT LIGHT, LIVE RIGHT%3C/text%3E%3C/svg%3E" alt="PAWA Bakery Logo">
+            <div class="language-selector">
+                <select id="language-select">
+                    <option value="en">English</option>
+                    <option value="zh">中文</option>
+                </select>
+            </div>
+            <h1 id="main-title">Cashier Training System</h1>
+            <p id="subtitle">POS Operation Learning Cards</p>
+        </div>
+
+        <div class="form-section">
+            <div class="form-group">
+                <label for="employee-name" id="label-name">Employee Name (UPPERCASE):</label>
+                <input type="text" id="employee-name" placeholder="JOHN DOE" required>
+            </div>
+            <div class="form-group">
+                <label for="training-date" id="label-date">Training Date:</label>
+                <input type="date" id="training-date" required>
+            </div>
+        </div>
+
+        <div class="content">
+            <div class="progress-bar">
+                <div class="progress-fill" id="progress-fill"></div>
+            </div>
+            <div class="stats">
+                <span id="progress-text">Progress: 0/27</span>
+                <span id="completion-rate">0% Complete</span>
+            </div>
+
+            <div id="cards-container"></div>
+        </div>
+
+        <div class="timer-section">
+            <span class="timer-label" id="timer-label">Study Time:</span>
+            <span class="timer-value" id="timer-value">00:00</span>
+        </div>
+
+        <div class="submit-section">
+            <button class="submit-btn" id="submit-btn" disabled>
+                <span id="submit-text">Complete & Submit</span>
+            </button>
+            <div class="submit-message" id="submit-message">
+                Complete all items and study for at least 6 minutes to submit
+            </div>
+        </div>
+    </div>
+
+    <div class="modal" id="card-modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <button class="close-btn" onclick="closeModal()">&times;</button>
+                <h2 id="modal-title"></h2>
+                <div class="subtitle" id="modal-subtitle"></div>
+            </div>
+            <div class="modal-body" id="modal-body"></div>
+            <div class="modal-footer">
+                <button class="complete-btn" id="complete-btn" onclick="markComplete()">
+                    <span id="complete-btn-text">Mark as Complete</span>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <div class="success-modal" id="success-modal">
+        <div class="success-content">
+            <div class="success-icon">✓</div>
+            <h2 id="success-title">Congratulations!</h2>
+            <div class="details" id="success-details"></div>
+            <div class="message" id="success-message">You've made great progress! Keep up the excellent work!</div>
+        </div>
+    </div>
+
+    <script>
+        const translations = {
+            en: {
+                mainTitle: "Cashier Training System",
+                subtitle: "POS Operation Learning Cards",
+                labelName: "Employee Name (UPPERCASE):",
+                labelDate: "Training Date:",
+                progressText: "Progress:",
+                completionRate: "Complete",
+                timerLabel: "Study Time:",
+                submitText: "Complete & Submit",
+                submitMessage: "Complete all items and study for at least 6 minutes to submit",
+                completeBtnText: "Mark as Complete",
+                successTitle: "Congratulations!",
+                successMessage: "You've made great progress! Keep up the excellent work!",
+                employeeName: "Employee Name",
+                trainingDate: "Training Date",
+                studyTime: "Study Time",
+                cards: [
+                    {
+                        title: "Start Shift",
+                        subtitle: "Begin your cashier session",
+                        content: `
+                            <h3>Purpose</h3>
+                            <p>Start cashiering for the day or current shift; the system will record it in the backend Shift Report.</p>
+                            
+                            <h3>Operating Steps</h3>
+                            <ol>
+                                <li>After logging in to EPOS FRONTEND POS, if the system prompts you to start a shift, go to the Start Shift page</li>
+                                <li><span class="highlight">Fast Start:</span> Directly enter the total cash float in the drawer</li>
+                                <li>After confirming the amount is correct, tap <span class="highlight">Start Shift & Print Receipt</span></li>
+                                <li>Keep the start-shift receipt and confirm that you have entered the Sales Screen before taking orders</li>
+                            </ol>
+                            
+                            <div class="note-box">
+                                <strong>⚠️ Important Note:</strong>
+                                The start-shift amount must match the actual cash float. If unsure, count the cash first before entering it.
+                            </div>
+                        `
+                    },
+                    {
+                        title: "Understanding the Main Sales Screen",
+                        subtitle: "Navigate the POS interface",
+                        content: `
+                            <h3>Purpose</h3>
+                            <p>The main screen used by cashiers to take daily orders, view the cart, add notes, and enter the payment page.</p>
+                            
+                            <h3>Key Areas</h3>
+                            <ul>
+                                <li><strong>Top Left - POS Menu:</strong> Access End Shift, History, Settings, and other functions</li>
+                                <li><strong>Middle - Quickpick Area:</strong> Quickly select popular breads, drinks, or commonly used items</li>
+                                <li><strong>Right Side - Cart:</strong> Shows selected items, customer information, discounts, promotions, tax amount, and order total</li>
+                                <li><strong>Lower Right Buttons:</strong>
+                                    <ul>
+                                        <li><span class="highlight">Pay</span> - Enter payment page</li>
+                                        <li><span class="highlight">Bill</span> - Print a pre-bill</li>
+                                        <li><span class="highlight">Order</span> - Send order to kitchen/production (if enabled)</li>
+                                    </ul>
+                                </li>
+                            </ul>
+                            
+                            <div class="note-box">
+                                <strong>⚠️ Before Every Payment:</strong>
+                                Check the cart on the right - confirm items, quantities, discounts, and total before taking money!
+                            </div>
+                        `
+                    },
+                    {
+                        title: "POS Menu (Top-Left)",
+                        subtitle: "Access system functions",
+                        content: `
+                            <h3>Purpose</h3>
+                            <p>Access system management functions such as sync, order history, end shift, cash management, and closing the program.</p>
+                            
+                            <h3>Menu Options</h3>
+                            <ul>
+                                <li><strong>Sync:</strong> After backend product or price updates, sync them immediately to the frontend</li>
+                                <li><strong>End Shift:</strong> End the shift and print the end-shift report</li>
+                                <li><strong>History:</strong> Search completed transactions for follow-up handling such as voiding/reprinting</li>
+                                <li><strong>Cash Management:</strong> Record cash in/out, such as change float adjustments</li>
+                                <li><strong>Logout / Close App:</strong> Log out before leaving the cashier station; close POS before shutting down</li>
+                            </ul>
+                            
+                            <div class="note-box">
+                                <strong>⚠️ Network Status:</strong>
+                                If the network status is not green or sync fails, pause adding complex new orders and notify the person in charge.
+                            </div>
+                        `
+                    },
+                    {
+                        title: "Order Menu (Top-Right)",
+                        subtitle: "Manage current order actions",
+                        content: `
+                            <h3>Purpose</h3>
+                            <p>Handle actions for the current order, such as holding, retrieving, clearing orders, printing receipts, and opening the cash drawer.</p>
+                            
+                            <h3>Available Actions</h3>
+                            <ul>
+                                <li><strong>Retrieve Order:</strong> Retrieve a previously held order</li>
+                                <li><strong>Print Last Receipt:</strong> Print the receipt for the most recent transaction</li>
+                                <li><strong>Hold Sale:</strong> Temporarily save the current unpaid order</li>
+                                <li><strong>Clear Order:</strong> Clear the current cart (system will ask for confirmation)</li>
+                                <li><strong>Open Register:</strong> Manually open the cash drawer (system will record it)</li>
+                            </ul>
+                            
+                            <div class="note-box">
+                                <strong>⚠️ Cash Drawer:</strong>
+                                Only open manually for giving change, cash organization, or when requested by the store manager. Avoid opening without a record.
+                            </div>
+                        `
+                    },
+                    {
+                        title: "Quickpick Product Setup",
+                        subtitle: "Customize product quick-access",
+                        content: `
+                            <h3>Principle</h3>
+                            <p>Products are categorized by type; products are sorted by the first letter of their names.</p>
+                            
+                            <h3>Setup Steps</h3>
+                            <ol>
+                                <li>Go to POS Menu > Setting > Quickpick Settings</li>
+                                <li>Tap <span class="highlight">Add Product</span> in the target grid</li>
+                                <li>Enter the product name or SKU to search for and select the product</li>
+                                <li>The product will be added to the grid and saved automatically</li>
+                                <li>Edit the grid if replacement or deletion is needed</li>
+                            </ol>
+                            
+                            <div class="note-box">
+                                <strong>💡 PAWA Products:</strong>
+                                Common PAWA products should be placed on the first few pages: BAGEL, TOAST, SOURDOUGH, BEVERAGE, etc.
+                            </div>
+                        `
+                    },
+                    {
+                        title: "Change Product Quantity",
+                        subtitle: "Adjust item quantities",
+                        content: `
+                            <h3>Purpose</h3>
+                            <p>Use this when a customer buys multiple pieces of the same item or when the quantity was entered incorrectly.</p>
+                            
+                            <h3>Methods</h3>
+                            <p><strong>Method 1:</strong> Tap the same product repeatedly in Quickpick; each tap adds one item</p>
+                            
+                            <p><strong>Method 2:</strong></p>
+                            <ol>
+                                <li>Tap the item in the cart to open Product Details</li>
+                                <li>Use + / - to adjust the quantity, or enter the quantity directly on the number keypad</li>
+                                <li>Tap <span class="highlight">Done</span> to save</li>
+                                <li>Return to the cart and confirm the quantity and amount</li>
+                            </ol>
+                            
+                            <div class="note-box">
+                                <strong>⚠️ Always Reconfirm:</strong>
+                                After changing quantity, always reconfirm the total, especially when a customer adds items at the last minute or takes fewer items.
+                            </div>
+                        `
+                    },
+                    {
+                        title: "Remove Product / Clear Cart",
+                        subtitle: "Delete items before payment",
+                        content: `
+                            <h3>Purpose</h3>
+                            <p>Use this when an incorrect item is found before payment.</p>
+                            
+                            <h3>Remove Single Item</h3>
+                            <ol>
+                                <li>Tap the item in the cart to enter Product Details</li>
+                                <li>Tap the trash icon to remove it from the cart</li>
+                            </ol>
+                            
+                            <h3>Clear Whole Order</h3>
+                            <ol>
+                                <li>Open the Order Menu and tap <span class="highlight">Clear Order</span></li>
+                                <li>Select <span class="highlight">Yes</span> in the confirmation window to clear</li>
+                                <li>Select <span class="highlight">No</span> to return to the order</li>
+                            </ol>
+                            
+                            <div class="note-box">
+                                <strong>⚠️ Paid Orders:</strong>
+                                Do not handle paid orders by clearing the cart; follow the void/refund process instead.
+                            </div>
+                        `
+                    },
+                    {
+                        title: "Link Customer / Member",
+                        subtitle: "Add member to earn points",
+                        content: `
+                            <h3>Purpose</h3>
+                            <p>Before settlement, ask every customer whether they are a PAWA member so points can be accumulated.</p>
+                            
+                            <h3>Steps</h3>
+                            <ol>
+                                <li>Tap the customer icon at the top right of the sales screen</li>
+                                <li>Search by customer name, phone number, or Lookup ID</li>
+                                <li>Tap the correct customer from the search results to link them to the current order</li>
+                                <li>Customer information will appear at the top of the cart</li>
+                                <li>Tap X to remove the link if needed</li>
+                            </ol>
+                            
+                            <div class="note-box">
+                                <strong>⚠️ Verify Phone Number:</strong>
+                                Always verify phone number searches with the customer to avoid points going to the wrong member account.
+                            </div>
+                        `
+                    },
+                    {
+                        title: "Hold / Retrieve Orders",
+                        subtitle: "Temporarily save orders",
+                        content: `
+                            <h3>Purpose</h3>
+                            <p>Put an order aside when a customer temporarily leaves, is still selecting items, is waiting for restock, or needs combined payment.</p>
+                            
+                            <h3>Hold an Order</h3>
+                            <ol>
+                                <li>Open the Order Menu on the Sales Screen</li>
+                                <li>Tap <span class="highlight">Hold Sale</span></li>
+                                <li>The system will temporarily save the order and restore the cart to empty</li>
+                                <li>You can now serve the next customer</li>
+                            </ol>
+                            
+                            <h3>Retrieve an Order</h3>
+                            <ol>
+                                <li>Open the Order Menu</li>
+                                <li>Tap <span class="highlight">Retrieve Order</span></li>
+                                <li>Select the order to retrieve from the list</li>
+                                <li>Continue checkout after returning to the cart</li>
+                            </ol>
+                        `
+                    },
+                    {
+                        title: "Enable / Disable Promotions",
+                        subtitle: "Manage promotional discounts",
+                        content: `
+                            <h3>Purpose</h3>
+                            <p>When promotions are already set in the backend, eligible products will apply them automatically; if necessary, they can be disabled for the current order.</p>
+                            
+                            <h3>Steps</h3>
+                            <ol>
+                                <li>After adding eligible promotional products to the cart, the system will automatically display the promotion</li>
+                                <li>Tap <span class="highlight">Promotions</span> in the cart to view the applied promotion</li>
+                                <li>If the promotion should not be used for this order, tap the switch to disable it</li>
+                                <li>Reconfirm the order total after disabling</li>
+                            </ol>
+                            
+                            <div class="note-box">
+                                <strong>⚠️ Store Policy:</strong>
+                                Promotions are usually determined by store/backend rules. Cashiers should not disable them at will unless instructed by the store manager or the promotion rules do not apply.
+                            </div>
+                        `
+                    },
+                    {
+                        title: "Voucher Code",
+                        subtitle: "Apply discount vouchers",
+                        content: `
+                            <h3>Purpose</h3>
+                            <p>When a customer presents a discount voucher, enter the voucher code in POS for verification.</p>
+                            
+                            <h3>Steps</h3>
+                            <ol>
+                                <li>Select <span class="highlight">Voucher Code</span> on the sales page</li>
+                                <li>Enter the voucher code in the pop-up window or scan the BARCODE presented by the customer</li>
+                                <li>Tap <span class="highlight">Validate and Apply Voucher</span></li>
+                                <li>After success, the discount will appear in the corresponding product note or discount area</li>
+                            </ol>
+                            
+                            <h3>If It Fails</h3>
+                            <p>Check the following:</p>
+                            <ul>
+                                <li>Code capitalization (case-sensitive)</li>
+                                <li>Validity period</li>
+                                <li>Applicable store</li>
+                                <li>Applicable products</li>
+                                <li>Whether the usage limit has been reached</li>
+                            </ul>
+                            
+                            <div class="note-box">
+                                <strong>⚠️ Case Sensitive:</strong>
+                                Voucher codes are case-sensitive. Before entering, check the code shown by the customer character by character.
+                            </div>
+                        `
+                    },
+                    {
+                        title: "Manual Discounts",
+                        subtitle: "Apply manual price reductions",
+                        content: `
+                            <h3>Purpose</h3>
+                            <p>Apply a manual discount to a single item or the whole order.</p>
+                            
+                            <h3>Single-Item Discount</h3>
+                            <ol>
+                                <li>Tap the item in the cart to open Product Details</li>
+                                <li>Enter the discount amount</li>
+                                <li>Select % or $</li>
+                                <li>Tap <span class="highlight">Done</span></li>
+                            </ol>
+                            
+                            <h3>Whole-Order Discount</h3>
+                            <ol>
+                                <li>Tap <span class="highlight">Discount</span> on the Sales Screen</li>
+                                <li>Enter the discount percentage</li>
+                                <li>Confirm to apply it</li>
+                            </ol>
+                            
+                            <h3>Remove Discount</h3>
+                            <p>Enter the corresponding discount window again, delete the discount, and save.</p>
+                            
+                            <div class="note-box">
+                                <strong>⚠️ PAWA Recommendation:</strong>
+                                Manual discounts must follow store authorization rules. Contact the store manager if the discount exceeds authority or if there is a customer dispute.
+                            </div>
+                        `
+                    },
+                    {
+                        title: "Split Payment",
+                        subtitle: "Use multiple payment methods",
+                        content: `
+                            <h3>Purpose</h3>
+                            <p>Use this when one order needs two or more payment methods, such as part cash and part PayNow.</p>
+                            
+                            <h3>Steps</h3>
+                            <ol>
+                                <li>After entering the Payment Page, open the Order Menu</li>
+                                <li>Select <span class="highlight">Split Payment</span></li>
+                                <li>When red "Split Payment Mode" appears, enter the first amount and select the payment method</li>
+                                <li>The system automatically calculates the balance</li>
+                                <li>Continue entering the second amount and select the payment method</li>
+                                <li>Repeat until the balance is 0</li>
+                                <li>The system enters the payment completion page</li>
+                            </ol>
+                            
+                            <div class="note-box">
+                                <strong>⚠️ Important:</strong>
+                                Record the next payment only after each payment succeeds. If an electronic payment fails, do not mark it as paid on POS.
+                            </div>
+                        `
+                    },
+                    {
+                        title: "Void Paid Order",
+                        subtitle: "Cancel completed transactions",
+                        content: `
+                            <h3>Purpose</h3>
+                            <p>Use this when a completed transaction needs cancellation/refund, usually requiring store manager confirmation.</p>
+                            
+                            <h3>Steps</h3>
+                            <ol>
+                                <li>Open POS Menu on the Sales Screen and select <span class="highlight">History</span></li>
+                                <li>In Sales Receipts, search by order number, queue number, or customer name</li>
+                                <li>After opening the target receipt, tap Order Menu and select <span class="highlight">Void Payment</span></li>
+                                <li>Select <span class="highlight">Yes</span> in the confirmation window</li>
+                                <li>Select the refund method, usually <span class="highlight">Original Payments</span></li>
+                                <li>Tap <span class="highlight">Confirm Refund</span></li>
+                                <li>After completion, tap <span class="highlight">Done</span> to return to the sales screen</li>
+                            </ol>
+                            
+                            <div class="note-box">
+                                <strong>⚠️ Bank Card/PayWave/Third-Party:</strong>
+                                For bank card/PayWave/third-party payments, select "[REFUND] EPOSPAY Credit/Debit Card Terminal" for all refund methods.
+                            </div>
+                        `
+                    },
+                    {
+                        title: "End Shift",
+                        subtitle: "Complete your cashier session",
+                        content: `
+                            <h3>Purpose</h3>
+                            <p>End cashiering for the current shift, reconcile cash, and print the end-shift report.</p>
+                            
+                            <h3>Steps</h3>
+                            <ol>
+                                <li>Tap POS Menu > <span class="highlight">End Shift</span></li>
+                                <li>Tap <span class="highlight">Open Cash Drawer</span>, take out the cash, and count it</li>
+                                <li><strong>Fast End:</strong> Enter the total cash amount</li>
+                                <li><strong>Standard End:</strong> Enter quantities by denomination and the system will total them automatically</li>
+                                <li>Tap <span class="highlight">End Shift</span> to view the End Shift Summary</li>
+                                <li>If there is a cash discrepancy, write the reason in <span class="highlight">Comments</span></li>
+                                <li>Tap <span class="highlight">Submit & Print End Receipt</span> to print the end-shift slip</li>
+                            </ol>
+                            
+                            <div class="note-box">
+                                <strong>⚠️ Cash Discrepancy:</strong>
+                                Do not adjust end-shift cash discrepancies privately. You MUST write a note and notify the person in charge.
+                            </div>
+                        `
+                    },
+                    {
+                        title: "Update POS",
+                        subtitle: "Keep system current",
+                        content: `
+                            <h3>Purpose</h3>
+                            <p>Before closing every day, you must check whether the system has updates. If there are updates, complete the update before closing to avoid sudden system updates during use.</p>
+                            
+                            <h3>Steps</h3>
+                            <ol>
+                                <li>First close EPOS Application</li>
+                                <li>Expand the hidden icons at the lower right of the Windows desktop</li>
+                                <li>Right-click <span class="highlight">EPOS Store Manager</span></li>
+                                <li>Select <span class="highlight">Check for EPOS Update</span></li>
+                                <li>If the system shows it is already up to date, no action is needed</li>
+                                <li>If an update is available, tap <span class="highlight">Update</span></li>
+                                <li>After the update is complete, reopen POS and confirm that you can log in and enter the sales screen</li>
+                            </ol>
+                            
+                            <div class="note-box">
+                                <strong>⚠️ Timing:</strong>
+                                Do not update POS by yourself during peak business hours.
+                            </div>
+                        `
+                    },
+                    {
+                        title: "Print Last Receipt",
+                        subtitle: "Reprint recent transaction",
+                        content: `
+                            <h3>Steps</h3>
+                            <ol>
+                                <li>Open the Order Menu at the top right of the Sales Screen</li>
+                                <li>Tap <span class="highlight">Print Last Receipt</span></li>
+                                <li>Check that the printed receipt is for the most recently completed transaction</li>
+                                <li>If you need to print an earlier transaction, go to POS Menu > History to find the order before handling it</li>
+                            </ol>
+                        `
+                    },
+                    {
+                        title: "Cancel Order / Cancel Payment",
+                        subtitle: "Handle order cancellations",
+                        content: `
+                            <h3>Different Scenarios</h3>
+                            
+                            <p><strong>Cancel Before Payment:</strong></p>
+                            <ul>
+                                <li>If only the cart item was entered incorrectly, remove the item or use Clear Order</li>
+                            </ul>
+                            
+                            <p><strong>Payment Terminal Popped Up But Customer Not Paid Yet:</strong></p>
+                            <ul>
+                                <li>Cancel on the payment terminal first</li>
+                                <li>Then return to POS to cancel/return to the payment page</li>
+                            </ul>
+                            
+                            <p><strong>Electronic Payment Already Succeeded:</strong></p>
+                            <ul>
+                                <li>Do NOT directly clear the cart</li>
+                                <li>Handle it through Void Order or the refund process</li>
+                            </ul>
+                            
+                            <p><strong>Cash Received But POS Not Completed:</strong></p>
+                            <ul>
+                                <li>Keep the cash and order screen as-is</li>
+                                <li>Ask the store manager to confirm before handling</li>
+                            </ul>
+                            
+                            <div class="note-box">
+                                <strong>⚠️ PAWA Reminder:</strong>
+                                The terminal, POS, and actual cash must match. If any step does not match, pause first and contact the person in charge.
+                            </div>
+                        `
+                    },
+                    {
+                        title: "Common PAWA Payment Methods",
+                        subtitle: "Accept various payment types",
+                        content: `
+                            <h3>Payment Types</h3>
+                            
+                            <p><strong>PAYWAVE / Card:</strong></p>
+                            <ul>
+                                <li>After confirming that the terminal shows Approved/Success, let POS complete the payment</li>
+                            </ul>
+                            
+                            <p><strong>CASH:</strong></p>
+                            <ul>
+                                <li>Enter the amount received</li>
+                                <li>Give change to the customer according to the system</li>
+                                <li>Check large notes</li>
+                            </ul>
+                            
+                            <p><strong>PAYNOW / MANUAL PAYNOW:</strong></p>
+                            <ul>
+                                <li>Confirm the payment screenshot or backend/device payment received prompt</li>
+                                <li>Then select the corresponding method in POS</li>
+                            </ul>
+                            
+                            <p><strong>ALIPAY:</strong></p>
+                            <ul>
+                                <li>Use the terminal success prompt as the standard</li>
+                                <li>Do not record payment again if it fails or times out</li>
+                            </ul>
+                            
+                            <p><strong>MALL VOUCHER:</strong></p>
+                            <ul>
+                                <li>Check the voucher value, validity period, and whether change is allowed according to mall voucher rules</li>
+                                <li>Retain it as required by the store</li>
+                            </ul>
+                            
+                            <div class="note-box">
+                                <strong>⚠️ PAWA Reminder:</strong>
+                                When customers use mixed payment, use Split Payment. Do not combine different payment methods into one.
+                            </div>
+                        `
+                    },
+                    {
+                        title: "Cashier Handover Checklist",
+                        subtitle: "Complete shift transition",
+                        content: `
+                            <h3>Checklist Items</h3>
+                            
+                            <p><strong>Start Shift:</strong></p>
+                            <ul>
+                                <li>✓ The cash float has been counted</li>
+                                <li>✓ The start-shift receipt has been printed</li>
+                            </ul>
+                            
+                            <p><strong>During Business:</strong></p>
+                            <ul>
+                                <li>✓ Held orders have notes</li>
+                                <li>✓ Refunds/voids have store manager confirmation</li>
+                                <li>✓ Manual cash drawer openings have reasons</li>
+                            </ul>
+                            
+                            <p><strong>End Shift:</strong></p>
+                            <ul>
+                                <li>✓ Cash has been counted</li>
+                                <li>✓ Discrepancies have been noted</li>
+                                <li>✓ The end-shift slip has been printed and handed over</li>
+                            </ul>
+                            
+                            <p><strong>Equipment:</strong></p>
+                            <ul>
+                                <li>✓ Receipt paper</li>
+                                <li>✓ Network</li>
+                                <li>✓ Payment terminal</li>
+                                <li>✓ Power supply - all normal</li>
+                            </ul>
+                        `
+                    },
+                    {
+                        title: "PAWA Membership Program",
+                        subtitle: "Member benefits and usage",
+                        content: `
+                            <h3>How to Join Membership</h3>
+                            <ul>
+                                <li>Use phone camera to scan QR code</li>
+                                <li>Send the message, the customer will receive membership card</li>
+                            </ul>
+                            
+                            <h3>Benefits for Membership</h3>
+                            <ul>
+                                <li>One-time use <span class="highlight">20% discount</span> welcome voucher</li>
+                                <li>Earn points to redeem <span class="highlight">$5 cashback</span></li>
+                                <li>Exclusive vouchers for members each month</li>
+                                <li><span class="highlight">5% birthday discount</span> every day for the whole month</li>
+                            </ul>
+                            
+                            <h3>How to Use Vouchers</h3>
+                            <ul>
+                                <li>For 20% discount, input voucher code directly: <span class="highlight">wc26</span></li>
+                                <li>For other discounts, request customers to claim vouchers first, then input voucher code or scan barcode</li>
+                                <li>For 5% birthday discount, customers need to edit profile, then will receive voucher automatically, claim it, it's reusable</li>
+                                <li>For product discount voucher, the specific product must be added to the cart</li>
+                            </ul>
+                        `
+                    },
+                    {
+                        title: "Special Accounts",
+                        subtitle: "PAWA special account codes",
+                        content: `
+                            <h3>Account List</h3>
+                            
+                            <table style="width:100%; border-collapse: collapse; margin: 15px 0;">
+                                <tr style="background: #f8f9fa;">
+                                    <th style="padding: 10px; text-align: left; border: 1px solid #ddd;">Name</th>
+                                    <th style="padding: 10px; text-align: left; border: 1px solid #ddd;">Account</th>
+                                    <th style="padding: 10px; text-align: left; border: 1px solid #ddd;">Notes</th>
+                                </tr>
+                                <tr>
+                                    <td style="padding: 10px; border: 1px solid #ddd;">PAWA STAFFMEAL</td>
+                                    <td style="padding: 10px; border: 1px solid #ddd;"><span class="highlight">00000000</span></td>
+                                    <td style="padding: 10px; border: 1px solid #ddd;">Only valid for dine-in</td>
+                                </tr>
+                                <tr>
+                                    <td style="padding: 10px; border: 1px solid #ddd;">STARVISTA CORPORATE</td>
+                                    <td style="padding: 10px; border: 1px solid #ddd;"><span class="highlight">10000000</span></td>
+                                    <td style="padding: 10px; border: 1px solid #ddd;">10% discount, only applicable for SV</td>
+                                </tr>
+                                <tr>
+                                    <td style="padding: 10px; border: 1px solid #ddd;">WASTE</td>
+                                    <td style="padding: 10px; border: 1px solid #ddd;"><span class="highlight">33333333</span></td>
+                                    <td style="padding: 10px; border: 1px solid #ddd;">-</td>
+                                </tr>
+                                <tr>
+                                    <td style="padding: 10px; border: 1px solid #ddd;">PAWA Staff Purchase</td>
+                                    <td style="padding: 10px; border: 1px solid #ddd;">Staff's own phone number</td>
+                                    <td style="padding: 10px; border: 1px solid #ddd;">20% discount (must be registered member)</td>
+                                </tr>
+                                <tr>
+                                    <td style="padding: 10px; border: 1px solid #ddd;">ADVERTISE TEST</td>
+                                    <td style="padding: 10px; border: 1px solid #ddd;"><span class="highlight">22222222</span></td>
+                                    <td style="padding: 10px; border: 1px solid #ddd;">-</td>
+                                </tr>
+                            </table>
+                        `
+                    },
+                    {
+                        title: "Payment Process Talk Script",
+                        subtitle: "Customer service guidelines",
+                        content: `
+                            <h3>Talk Script Guidelines</h3>
+                            <ul>
+                                <li><strong>Greet warmly:</strong> Before checkout, ask if they are members</li>
+                                <li><strong>Verify accuracy:</strong> Accurately verify quantity and price</li>
+                                <li><strong>Select payment method:</strong> Select the payment method on the POS machine according to the actual payment method</li>
+                                <li><strong>For payWave:</strong> Make sure to confirm that the transaction is successful on the payment machine to avoid missed orders. Keep terminal machine charged</li>
+                            </ul>
+                            
+                            <h3>Cashier Shift Change</h3>
+                            <ul>
+                                <li>When leaving the POS, be sure to log out of your account</li>
+                                <li>Only log in with your own username and password</li>
+                            </ul>
+                        `
+                    },
+                    {
+                        title: "Packing Tips",
+                        subtitle: "Proper bag selection",
+                        content: `
+                            <h3>Bag Selection Guidelines</h3>
+                            <ul>
+                                <li><strong>4 bagels or below:</strong> Use small bag</li>
+                                <li><strong>5 bagels or above:</strong> Use big bag</li>
+                                <li><strong>Hot/warm breads:</strong> MUST NOT be sealed</li>
+                            </ul>
+                        `
+                    },
+                    {
+                        title: "How to Store Breads",
+                        subtitle: "Bread storage recommendations",
+                        content: `
+                            <h3>Storage Guidelines</h3>
+                            <ul>
+                                <li><strong>Room temperature</strong> (air-conditioned environment below 25°C): 1-2 days</li>
+                                <li><strong>Freeze</strong> below -18°C for best freshness: 10-15 days</li>
+                            </ul>
+                            
+                            <div class="note-box">
+                                <strong>💡 Recommendation:</strong>
+                                As our breads are made with minimal preservatives, freezing is recommended if not consumed within the same or next day.
+                            </div>
+                        `
+                    },
+                    {
+                        title: "How to Reheat Breads",
+                        subtitle: "Bread reheating instructions",
+                        content: `
+                            <h3>Option 1: Oven / Air Fryer (Recommended)</h3>
+                            <ol>
+                                <li>Take the frozen bread out from the freezer</li>
+                                <li>Lightly spray or sprinkle a little water on the surface</li>
+                                <li>Heat in an oven or air fryer at <span class="highlight">180°C-200°C</span> for <span class="highlight">5-6 minutes</span> until warm and crispy outside</li>
+                            </ol>
+                            
+                            <h3>Option 2: Steaming</h3>
+                            <ol>
+                                <li>Place the bread directly into a steamer</li>
+                                <li>Steam for <span class="highlight">10-15 minutes</span> until soft and warm</li>
+                            </ol>
+                        `
+                    }
+                ]
+            },
+            zh: {
+                mainTitle: "收银员培训系统",
+                subtitle: "POS操作学习卡片",
+                labelName: "员工姓名（大写英文）：",
+                labelDate: "培训日期：",
+                progressText: "进度：",
+                completionRate: "完成",
+                timerLabel: "学习时间：",
+                submitText: "完成并提交",
+                submitMessage: "完成所有项目并学习至少6分钟后提交",
+                completeBtnText: "标记为完成",
+                successTitle: "恭喜你！",
+                successMessage: "你又进步了！继续保持这份优秀！",
+                employeeName: "员工姓名",
+                trainingDate: "培训日期",
+                studyTime: "学习时间",
+                cards: [
+                    {
+                        title: "开班 Start Shift",
+                        subtitle: "开始收银班次",
+                        content: `
+                            <h3>用途</h3>
+                            <p>开始当天或本班次收银，系统会记录到后台 Shift Report。</p>
+                            
+                            <h3>操作步骤</h3>
+                            <ol>
+                                <li>登录 EPOS FRONTEND POS 后，如系统提示开班，进入 Start Shift 页面</li>
+                                <li><span class="highlight">Fast Start：</span>直接输入抽屉备用现金总额</li>
+                                <li>确认金额无误后，点击 <span class="highlight">Start Shift & Print Receipt</span></li>
+                                <li>收好开班小票，并确认进入 Sales Screen 后再开始接单</li>
+                            </ol>
+                            
+                            <div class="note-box">
+                                <strong>⚠️ 收银注意：</strong>
+                                开班金额要与实际 cash float 一致，不确定时先数钱再输入。
+                            </div>
+                        `
+                    },
+                    {
+                        title: "认识销售主界面",
+                        subtitle: "了解POS界面布局",
+                        content: `
+                            <h3>用途</h3>
+                            <p>收银员日常接单、查看购物车、添加备注、进入付款页的主界面。</p>
+                            
+                            <h3>主要区域</h3>
+                            <ul>
+                                <li><strong>左上角 - POS Menu：</strong>可进入结班、历史订单、设置等功能</li>
+                                <li><strong>中间 - Quickpick 区：</strong>用于快速点选热卖面包、饮品或常用商品</li>
+                                <li><strong>右侧 - 购物车：</strong>显示已选商品、顾客信息、折扣、促销、税额和订单总额</li>
+                                <li><strong>右下角按钮：</strong>
+                                    <ul>
+                                        <li><span class="highlight">Pay</span> - 进入付款</li>
+                                        <li><span class="highlight">Bill</span> - 打印预结账单</li>
+                                        <li><span class="highlight">Order</span> - 发送到厨房/制作区（如有启用）</li>
+                                    </ul>
+                                </li>
+                            </ul>
+                            
+                            <div class="note-box">
+                                <strong>⚠️ 每一单收款前：</strong>
+                                先看右侧购物车：商品、数量、折扣、总额都确认后再收钱！
+                            </div>
+                        `
+                    },
+                    {
+                        title: "POS Menu 左上角菜单",
+                        subtitle: "访问系统功能",
+                        content: `
+                            <h3>用途</h3>
+                            <p>进入系统管理功能，例如同步、历史订单、结班、现金管理和关闭程序。</p>
+                            
+                            <h3>菜单选项</h3>
+                            <ul>
+                                <li><strong>Sync：</strong>后台商品或价格更新后，立即同步到前台</li>
+                                <li><strong>End Shift：</strong>结束班次并打印结班报告</li>
+                                <li><strong>History：</strong>查询已完成交易，可用于作废/重印等后续处理</li>
+                                <li><strong>Cash Management：</strong>记录现金进出，如找零备用金调整</li>
+                                <li><strong>Logout / Close App：</strong>离开收银机前退出账号；关机前关闭 POS</li>
+                            </ul>
+                            
+                            <div class="note-box">
+                                <strong>⚠️ 网络状态：</strong>
+                                看到网络状态不是绿色或同步失败时，先暂停新增复杂订单并通知负责人。
+                            </div>
+                        `
+                    },
+                    {
+                        title: "Order Menu 右上角菜单",
+                        subtitle: "管理当前订单操作",
+                        content: `
+                            <h3>用途</h3>
+                            <p>处理当前订单的动作，例如挂单、取单、清空订单、打印上一张小票和打开钱箱。</p>
+                            
+                            <h3>可用操作</h3>
+                            <ul>
+                                <li><strong>Retrieve Order：</strong>取回之前 Hold 的订单</li>
+                                <li><strong>Print Last Receipt：</strong>打印最近一笔交易的小票</li>
+                                <li><strong>Hold Sale：</strong>把当前未付款订单暂存</li>
+                                <li><strong>Clear Order：</strong>清空当前购物车，系统会要求确认</li>
+                                <li><strong>Open Register：</strong>手动打开现金抽屉，系统会记录</li>
+                            </ul>
+                            
+                            <div class="note-box">
+                                <strong>⚠️ 钱箱：</strong>
+                                手动开钱箱只在找零、现金整理或店长要求时使用，避免无记录开抽屉。
+                            </div>
+                        `
+                    },
+                    {
+                        title: "Quickpick 商品设置",
+                        subtitle: "自定义商品快速访问",
+                        content: `
+                            <h3>原则</h3>
+                            <p>商品按照品类进行分类；商品按照名字的首字母进行排序。</p>
+                            
+                            <h3>设置步骤</h3>
+                            <ol>
+                                <li>进入 POS Menu > Setting > Quickpick Settings</li>
+                                <li>在目标格子点击 <span class="highlight">Add Product</span></li>
+                                <li>输入商品名称或 SKU 搜索并选择商品</li>
+                                <li>商品会加入格子并自动保存</li>
+                                <li>需要替换或删除时编辑该格子</li>
+                            </ol>
+                            
+                            <div class="note-box">
+                                <strong>💡 PAWA 商品：</strong>
+                                PAWA 常用商品应放在前几页：BAGEL、TOAST、SOURDOUGH、BEVERAGE 等。
+                            </div>
+                        `
+                    },
+                    {
+                        title: "修改商品数量",
+                        subtitle: "调整商品数量",
+                        content: `
+                            <h3>用途</h3>
+                            <p>顾客买多件同一商品或点错数量时使用。</p>
+                            
+                            <h3>方法</h3>
+                            <p><strong>方法一：</strong>在 Quickpick 连续点击同一商品，点几次就加入几件</p>
+                            
+                            <p><strong>方法二：</strong></p>
+                            <ol>
+                                <li>点击购物车中的商品，打开 Product Details</li>
+                                <li>用 + / - 调整数量，或直接在数字键盘输入数量</li>
+                                <li>点击 <span class="highlight">Done</span> 保存</li>
+                                <li>回到购物车确认数量和金额</li>
+                            </ol>
+                            
+                            <div class="note-box">
+                                <strong>⚠️ 总是重新确认：</strong>
+                                修改数量后一定重新确认总额，尤其是顾客临时加单或少拿商品时。
+                            </div>
+                        `
+                    },
+                    {
+                        title: "删除商品/清空购物车",
+                        subtitle: "付款前删除项目",
+                        content: `
+                            <h3>用途</h3>
+                            <p>付款前发现点错商品时使用。</p>
+                            
+                            <h3>删除单个商品</h3>
+                            <ol>
+                                <li>点击购物车里的该商品，进入 Product Details</li>
+                                <li>点击垃圾桶图标，从购物车移除</li>
+                            </ol>
+                            
+                            <h3>清空整单</h3>
+                            <ol>
+                                <li>打开 Order Menu，点击 <span class="highlight">Clear Order</span></li>
+                                <li>确认窗口选择 <span class="highlight">Yes</span> 才会清空</li>
+                                <li>选择 <span class="highlight">No</span> 返回订单</li>
+                            </ol>
+                            
+                            <div class="note-box">
+                                <strong>⚠️ 已付款订单：</strong>
+                                已付款订单不要用清空购物车处理，应按作废/退款流程。
+                            </div>
+                        `
+                    },
+                    {
+                        title: "绑定顾客/会员",
+                        subtitle: "添加会员以累积积分",
+                        content: `
+                            <h3>用途</h3>
+                            <p>所有顾客结算前要先询问是否为 PAWA 会员，以累积积分。</p>
+                            
+                            <h3>步骤</h3>
+                            <ol>
+                                <li>点击销售界面右上角顾客图标</li>
+                                <li>用顾客姓名、手机号或 Lookup ID 搜索</li>
+                                <li>从搜索结果中点击正确顾客，绑定到当前订单</li>
+                                <li>顾客信息会显示在购物车顶部</li>
+                                <li>需要时点 X 可移除绑定</li>
+                            </ol>
+                            
+                            <div class="note-box">
+                                <strong>⚠️ 验证手机号：</strong>
+                                手机号搜索要和顾客复核，避免积分进入错误会员账号。
+                            </div>
+                        `
+                    },
+                    {
+                        title: "挂单与取单",
+                        subtitle: "临时保存订单",
+                        content: `
+                            <h3>用途</h3>
+                            <p>顾客暂时离开、还在选购、等待补货或合并付款时，把订单先放一边。</p>
+                            
+                            <h3>挂单</h3>
+                            <ol>
+                                <li>在 Sales Screen 打开 Order Menu</li>
+                                <li>点击 <span class="highlight">Hold Sale</span></li>
+                                <li>系统会把当前订单暂存，购物车恢复为空</li>
+                                <li>可继续服务下一位顾客</li>
+                            </ol>
+                            
+                            <h3>取单</h3>
+                            <ol>
+                                <li>打开 Order Menu</li>
+                                <li>点击 <span class="highlight">Retrieve Order</span></li>
+                                <li>从列表中选择要取回的订单</li>
+                                <li>回到购物车后继续结账</li>
+                            </ol>
+                        `
+                    },
+                    {
+                        title: "启用/关闭促销",
+                        subtitle: "管理促销折扣",
+                        content: `
+                            <h3>用途</h3>
+                            <p>后台已设置促销时，符合条件的商品会自动套用；必要时可对当前订单关闭。</p>
+                            
+                            <h3>步骤</h3>
+                            <ol>
+                                <li>把符合促销条件的商品加入购物车后，系统会自动显示促销</li>
+                                <li>点击购物车里的 <span class="highlight">Promotions</span> 查看已套用促销</li>
+                                <li>如本单不应使用该促销，可点击开关关闭</li>
+                                <li>关闭后重新确认订单总额</li>
+                            </ol>
+                            
+                            <div class="note-box">
+                                <strong>⚠️ 门店政策：</strong>
+                                促销通常由门店/后台规则决定，收银员不要随意关闭，除非店长说明或活动规则不适用。
+                            </div>
+                        `
+                    },
+                    {
+                        title: "优惠券码 Voucher Code",
+                        subtitle: "应用优惠券",
+                        content: `
+                            <h3>用途</h3>
+                            <p>顾客出示 discount voucher 时，在 POS 输入券码验证。</p>
+                            
+                            <h3>步骤</h3>
+                            <ol>
+                                <li>在销售页选择 <span class="highlight">Voucher Code</span></li>
+                                <li>在弹窗输入 voucher code 或者用扫描枪扫描顾客出示的 BARCODE</li>
+                                <li>点击 <span class="highlight">Validate and Apply Voucher</span></li>
+                                <li>成功后，优惠会显示在对应商品备注或折扣区域</li>
+                            </ol>
+                            
+                            <h3>如果失败</h3>
+                            <p>检查以下内容：</p>
+                            <ul>
+                                <li>券码大小写（区分大小写）</li>
+                                <li>有效期</li>
+                                <li>适用门店</li>
+                                <li>适用商品</li>
+                                <li>是否已达使用上限</li>
+                            </ul>
+                            
+                            <div class="note-box">
+                                <strong>⚠️ 区分大小写：</strong>
+                                优惠券码区分大小写；输入前请和顾客显示的券码逐位核对。
+                            </div>
+                        `
+                    },
+                    {
+                        title: "手动折扣 Discounts",
+                        subtitle: "应用手动价格折扣",
+                        content: `
+                            <h3>用途</h3>
+                            <p>对单品或整单做人工折扣。</p>
+                            
+                            <h3>单品折扣</h3>
+                            <ol>
+                                <li>点击购物车中的商品，打开 Product Details</li>
+                                <li>输入折扣金额</li>
+                                <li>选择 % 或 $</li>
+                                <li>点击 <span class="highlight">Done</span></li>
+                            </ol>
+                            
+                            <h3>整单折扣</h3>
+                            <ol>
+                                <li>在 Sales Screen 点击 <span class="highlight">Discount</span></li>
+                                <li>输入折扣百分比</li>
+                                <li>确认应用</li>
+                            </ol>
+                            
+                            <h3>移除折扣</h3>
+                            <p>再次进入对应折扣窗口，删除折扣并保存。</p>
+                            
+                            <div class="note-box">
+                                <strong>⚠️ PAWA 建议：</strong>
+                                手动折扣必须按门店授权规则执行；超过权限或顾客争议时找店长。
+                            </div>
+                        `
+                    },
+                    {
+                        title: "分开付款 Split Payment",
+                        subtitle: "使用多种付款方式",
+                        content: `
+                            <h3>用途</h3>
+                            <p>一张订单需要用两种或多种付款方式时使用，例如部分现金、部分 PayNow。</p>
+                            
+                            <h3>步骤</h3>
+                            <ol>
+                                <li>进入 Payment Page 后，打开 Order Menu</li>
+                                <li>选择 <span class="highlight">Split Payment</span></li>
+                                <li>看到红色 Split Payment Mode 后，输入第一笔金额并选择付款方式</li>
+                                <li>系统自动计算余额</li>
+                                <li>继续输入第二笔金额并选择付款方式</li>
+                                <li>重复直到余额为 0</li>
+                                <li>系统进入付款完成页</li>
+                            </ol>
+                            
+                            <div class="note-box">
+                                <strong>⚠️ 重要：</strong>
+                                每一笔支付成功后再录入下一笔；如果电子支付失败，不要在 POS 上标记已付。
+                            </div>
+                        `
+                    },
+                    {
+                        title: "作废已付款订单 Void Order",
+                        subtitle: "取消已完成的交易",
+                        content: `
+                            <h3>用途</h3>
+                            <p>交易完成后需要取消/退款时使用，通常需要店长确认。</p>
+                            
+                            <h3>步骤</h3>
+                            <ol>
+                                <li>在 Sales Screen 打开 POS Menu，选择 <span class="highlight">History</span></li>
+                                <li>在 Sales Receipts 搜索订单号、queue number 或顾客姓名</li>
+                                <li>打开目标小票后，点击 Order Menu，选择 <span class="highlight">Void Payment</span></li>
+                                <li>确认窗口选择 <span class="highlight">Yes</span></li>
+                                <li>选择退款方式，通常选 <span class="highlight">Original Payments</span></li>
+                                <li>再点击 <span class="highlight">Confirm Refund</span></li>
+                                <li>完成后点击 <span class="highlight">Done</span> 回到销售界面</li>
+                            </ol>
+                            
+                            <div class="note-box">
+                                <strong>⚠️ 银行卡/PayWave/第三方：</strong>
+                                如果是银行卡/PayWave/第三方支付，退款方式全部选" [REFUND] EPOSPAY Credit/Debit Card Terminal"。
+                            </div>
+                        `
+                    },
+                    {
+                        title: "结班 End Shift",
+                        subtitle: "完成收银班次",
+                        content: `
+                            <h3>用途</h3>
+                            <p>结束本班收银，核对现金并打印结班报告。</p>
+                            
+                            <h3>步骤</h3>
+                            <ol>
+                                <li>点击 POS Menu > <span class="highlight">End Shift</span></li>
+                                <li>点击 <span class="highlight">Open Cash Drawer</span>，取出现金并清点</li>
+                                <li><strong>Fast End：</strong>输入现金总额</li>
+                                <li><strong>Standard End：</strong>按面额输入数量，系统自动合计</li>
+                                <li>点击 <span class="highlight">End Shift</span> 查看 End Shift Summary</li>
+                                <li>如现金有差异，在 <span class="highlight">Comments</span> 写明原因</li>
+                                <li>点击 <span class="highlight">Submit & Print End Receipt</span>，打印结班单</li>
+                            </ol>
+                            
+                            <div class="note-box">
+                                <strong>⚠️ 现金差异：</strong>
+                                结班现金差异不要私下调整，必须写备注并通知负责人。
+                            </div>
+                        `
+                    },
+                    {
+                        title: "更新 POS",
+                        subtitle: "保持系统最新",
+                        content: `
+                            <h3>用途</h3>
+                            <p>每天关店前，必须检查系统是否有更新，如有更新，请更新完毕再关店，以避免出现在使用过程中系统突然更新的情况。</p>
+                            
+                            <h3>步骤</h3>
+                            <ol>
+                                <li>先关闭 EPOS Application</li>
+                                <li>在 Windows 桌面右下角展开隐藏图标</li>
+                                <li>右键 <span class="highlight">EPOS Store Manager</span></li>
+                                <li>选择 <span class="highlight">Check for EPOS Update</span></li>
+                                <li>如果显示系统已是最新，无需操作</li>
+                                <li>如提示可更新，点击 <span class="highlight">Update</span></li>
+                                <li>更新完成后重新打开 POS，并确认能登录和进入销售界面</li>
+                            </ol>
+                            
+                            <div class="note-box">
+                                <strong>⚠️ 时机：</strong>
+                                高峰营业中不要自行更新 POS。
+                            </div>
+                        `
+                    },
+                    {
+                        title: "打印上一张小票",
+                        subtitle: "重新打印最近交易",
+                        content: `
+                            <h3>步骤</h3>
+                            <ol>
+                                <li>打开 Sales Screen 右上角 Order Menu</li>
+                                <li>点击 <span class="highlight">Print Last Receipt</span></li>
+                                <li>检查打印出来的小票是否为刚完成的最近一笔交易</li>
+                                <li>如要打印更早交易，请到 POS Menu > History 查找订单后再处理</li>
+                            </ol>
+                        `
+                    },
+                    {
+                        title: "取消订单/取消支付",
+                        subtitle: "处理订单取消",
+                        content: `
+                            <h3>不同情况</h3>
+                            
+                            <p><strong>付款前取消：</strong></p>
+                            <ul>
+                                <li>如只是购物车点错，删除商品或 Clear Order</li>
+                            </ul>
+                            
+                            <p><strong>支付终端已弹出但顾客还没付款：</strong></p>
+                            <ul>
+                                <li>先在支付终端取消</li>
+                                <li>再回 POS 取消/返回付款页</li>
+                            </ul>
+                            
+                            <p><strong>电子支付已经成功：</strong></p>
+                            <ul>
+                                <li>不要直接清空购物车</li>
+                                <li>按 Void Order 或退款流程处理</li>
+                            </ul>
+                            
+                            <p><strong>现金已收但未完成 POS：</strong></p>
+                            <ul>
+                                <li>先保留现金和订单画面</li>
+                                <li>叫店长确认后处理</li>
+                            </ul>
+                            
+                            <div class="note-box">
+                                <strong>⚠️ PAWA 提醒：</strong>
+                                终端、POS、实际现金三者必须一致。任何一步不一致，先暂停，找负责人。
+                            </div>
+                        `
+                    },
+                    {
+                        title: "PAWA 常用支付方式",
+                        subtitle: "接受各种付款类型",
+                        content: `
+                            <h3>付款类型</h3>
+                            
+                            <p><strong>PAYWAVE / Card：</strong></p>
+                            <ul>
+                                <li>确认终端显示 Approved/Success 后，再让 POS 完成付款</li>
+                            </ul>
+                            
+                            <p><strong>CASH：</strong></p>
+                            <ul>
+                                <li>输入实收金额</li>
+                                <li>按系统找零给顾客</li>
+                                <li>大钞请验钞</li>
+                            </ul>
+                            
+                            <p><strong>PAYNOW / MANUAL PAYNOW：</strong></p>
+                            <ul>
+                                <li>确认收款截图或后台/设备到账提示</li>
+                                <li>再在 POS 选择对应方式</li>
+                            </ul>
+                            
+                            <p><strong>ALIPAY：</strong></p>
+                            <ul>
+                                <li>以终端成功提示为准</li>
+                                <li>失败或超时不要重复入账</li>
+                            </ul>
+                            
+                            <p><strong>MALL VOUCHER：</strong></p>
+                            <ul>
+                                <li>按商场券规则核对面值、有效期、是否可找零</li>
+                                <li>并按门店要求留存</li>
+                            </ul>
+                            
+                            <div class="note-box">
+                                <strong>⚠️ PAWA 提醒：</strong>
+                                顾客混合支付时，用 Split Payment，不要把不同付款方式合并成一种。
+                            </div>
+                        `
+                    },
+                    {
+                        title: "收银员交接检查表",
+                        subtitle: "完成班次交接",
+                        content: `
+                            <h3>检查项目</h3>
+                            
+                            <p><strong>开班：</strong></p>
+                            <ul>
+                                <li>✓ 备用金已点清</li>
+                                <li>✓ 开班小票已打印</li>
+                            </ul>
+                            
+                            <p><strong>营业中：</strong></p>
+                            <ul>
+                                <li>✓ 挂单有备注</li>
+                                <li>✓ 退款/作废有店长确认</li>
+                                <li>✓ 手动开钱箱有原因</li>
+                            </ul>
+                            
+                            <p><strong>结班：</strong></p>
+                            <ul>
+                                <li>✓ 现金已清点</li>
+                                <li>✓ 差异已备注</li>
+                                <li>✓ 结班单已打印并交接</li>
+                            </ul>
+                            
+                            <p><strong>设备：</strong></p>
+                            <ul>
+                                <li>✓ 小票纸</li>
+                                <li>✓ 网络</li>
+                                <li>✓ 支付终端</li>
+                                <li>✓ 电源 - 都正常</li>
+                            </ul>
+                        `
+                    },
+                    {
+                        title: "PAWA 会员制度",
+                        subtitle: "会员福利和使用",
+                        content: `
+                            <h3>如何加入会员</h3>
+                            <ul>
+                                <li>使用手机相机扫描二维码</li>
+                                <li>发送信息后，顾客会收到会员卡</li>
+                            </ul>
+                            
+                            <h3>会员福利</h3>
+                            <ul>
+                                <li>一次性使用的 <span class="highlight">20%</span> 迎新折扣券</li>
+                                <li>消费累计积分，可兑换 <span class="highlight">$5</span> 现金券</li>
+                                <li>每月会员专属优惠券</li>
+                                <li>生日月份整个月每天享受 <span class="highlight">5%</span> 折扣</li>
+                            </ul>
+                            
+                            <h3>如何使用优惠券</h3>
+                            <ul>
+                                <li>使用 20% 折扣时，直接输入优惠码：<span class="highlight">wc26</span></li>
+                                <li>使用其他折扣时，请先请顾客领取优惠券，然后输入优惠码或扫描条形码</li>
+                                <li>使用 5% 生日折扣时，顾客需要先编辑个人资料，系统会自动发放优惠券。领取后可重复使用</li>
+                                <li>使用产品折扣券时，必须先把指定产品加入购物车</li>
+                            </ul>
+                        `
+                    },
+                    {
+                        title: "特殊账户",
+                        subtitle: "PAWA 特殊账户代码",
+                        content: `
+                            <h3>账户列表</h3>
+                            
+                            <table style="width:100%; border-collapse: collapse; margin: 15px 0;">
+                                <tr style="background: #f8f9fa;">
+                                    <th style="padding: 10px; text-align: left; border: 1px solid #ddd;">名称</th>
+                                    <th style="padding: 10px; text-align: left; border: 1px solid #ddd;">账户</th>
+                                    <th style="padding: 10px; text-align: left; border: 1px solid #ddd;">备注</th>
+                                </tr>
+                                <tr>
+                                    <td style="padding: 10px; border: 1px solid #ddd;">PAWA STAFFMEAL</td>
+                                    <td style="padding: 10px; border: 1px solid #ddd;"><span class="highlight">00000000</span></td>
+                                    <td style="padding: 10px; border: 1px solid #ddd;">仅限堂食使用</td>
+                                </tr>
+                                <tr>
+                                    <td style="padding: 10px; border: 1px solid #ddd;">STARVISTA CORPORATE</td>
+                                    <td style="padding: 10px; border: 1px solid #ddd;"><span class="highlight">10000000</span></td>
+                                    <td style="padding: 10px; border: 1px solid #ddd;">10%折扣，仅适用于 SV</td>
+                                </tr>
+                                <tr>
+                                    <td style="padding: 10px; border: 1px solid #ddd;">WASTE</td>
+                                    <td style="padding: 10px; border: 1px solid #ddd;"><span class="highlight">33333333</span></td>
+                                    <td style="padding: 10px; border: 1px solid #ddd;">-</td>
+                                </tr>
+                                <tr>
+                                    <td style="padding: 10px; border: 1px solid #ddd;">PAWA Staff Purchase</td>
+                                    <td style="padding: 10px; border: 1px solid #ddd;">使用员工自己的手机号码</td>
+                                    <td style="padding: 10px; border: 1px solid #ddd;">20%折扣（已注册会员）</td>
+                                </tr>
+                                <tr>
+                                    <td style="padding: 10px; border: 1px solid #ddd;">ADVERTISE TEST</td>
+                                    <td style="padding: 10px; border: 1px solid #ddd;"><span class="highlight">22222222</span></td>
+                                    <td style="padding: 10px; border: 1px solid #ddd;">-</td>
+                                </tr>
+                            </table>
+                        `
+                    },
+                    {
+                        title: "收银付款流程话术",
+                        subtitle: "客户服务指南",
+                        content: `
+                            <h3>话术指南</h3>
+                            <ul>
+                                <li><strong>热情问候：</strong>结账前询问是否为会员</li>
+                                <li><strong>验证准确性：</strong>准确核对商品数量和价格</li>
+                                <li><strong>选择付款方式：</strong>根据顾客实际付款方式，在 POS 机上选择对应付款方式</li>
+                                <li><strong>使用 payWave：</strong>务必确认支付终端显示交易成功，避免漏单。支付终端必须保持有电</li>
+                            </ul>
+                            
+                            <h3>收银员交接班</h3>
+                            <ul>
+                                <li>离开 POS 时，务必退出自己的账号</li>
+                                <li>只使用自己的用户名和密码登录</li>
+                            </ul>
+                        `
+                    },
+                    {
+                        title: "包装提示",
+                        subtitle: "正确选择袋子",
+                        content: `
+                            <h3>袋子选择指南</h3>
+                            <ul>
+                                <li><strong>4 个或以下贝果：</strong>使用小袋</li>
+                                <li><strong>5 个或以上贝果：</strong>使用大袋</li>
+                                <li><strong>热的或温的面包：</strong>不能密封</li>
+                            </ul>
+                        `
+                    },
+                    {
+                        title: "贝果保存方法",
+                        subtitle: "面包储存建议",
+                        content: `
+                            <h3>储存指南</h3>
+                            <ul>
+                                <li><strong>室温保存</strong>（空调环境，低于 25°C）：1 至 2 天</li>
+                                <li><strong>为保持最佳新鲜度，建议在低于 -18°C 的环境冷冻保存：</strong>10 至 15 天</li>
+                            </ul>
+                            
+                            <div class="note-box">
+                                <strong>💡 建议：</strong>
+                                我们的面包尽量减少防腐剂使用；如当天或次日不食用，建议冷冻保存。
+                            </div>
+                        `
+                    },
+                    {
+                        title: "贝果复热方法",
+                        subtitle: "面包复热说明",
+                        content: `
+                            <h3>方法 1：烤箱 / 空气炸锅（推荐）</h3>
+                            <ol>
+                                <li>从冷冻柜取出面包</li>
+                                <li>在表面轻轻喷一点水或撒一点水</li>
+                                <li>用烤箱或空气炸锅以 <span class="highlight">180°C 至 200°C</span> 加热 <span class="highlight">5 至 6 分钟</span>，直到内部温热、外皮酥脆</li>
+                            </ol>
+                            
+                            <h3>方法 2：蒸锅</h3>
+                            <ol>
+                                <li>将面包直接放入蒸锅</li>
+                                <li>蒸 <span class="highlight">10 至 15 分钟</span>，直到面包变软并加热透</li>
+                            </ol>
+                        `
+                    }
+                ]
+            }
+        };
+
+        let currentLang = 'en';
+        let completedCards = new Set();
+        let currentCard = null;
+        let startTime = Date.now();
+        let timerInterval;
+
+        // Google Sheets API endpoint - Replace with your actual Web App URL
+        const GOOGLE_SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbwEGjeYogR0mlVFonmVn0-45u0-rFUKMsUVcb565zWkZcx57J_5U3yJSM-QdWSNoPVNog/exec';
+
+        // Initialize
+        document.addEventListener('DOMContentLoaded', function() {
+            // Set today's date
+            document.getElementById('training-date').valueAsDate = new Date();
+            
+            // Force uppercase input
+            const nameInput = document.getElementById('employee-name');
+            nameInput.addEventListener('input', function(e) {
+                this.value = this.value.toUpperCase();
+            });
+
+            // Language selector
+            document.getElementById('language-select').addEventListener('change', function() {
+                currentLang = this.value;
+                updateLanguage();
+            });
+
+            // Render cards
+            renderCards();
+            
+            // Start timer
+            startTimer();
+
+            // Update language
+            updateLanguage();
+        });
+
+        function updateLanguage() {
+            const t = translations[currentLang];
+            
+            document.getElementById('main-title').textContent = t.mainTitle;
+            document.getElementById('subtitle').textContent = t.subtitle;
+            document.getElementById('label-name').textContent = t.labelName;
+            document.getElementById('label-date').textContent = t.labelDate;
+            document.getElementById('timer-label').textContent = t.timerLabel;
+            document.getElementById('submit-text').textContent = t.submitText;
+            document.getElementById('submit-message').textContent = t.submitMessage;
+            document.getElementById('complete-btn-text').textContent = t.completeBtnText;
+            document.getElementById('success-title').textContent = t.successTitle;
+            document.getElementById('success-message').textContent = t.successMessage;
+
+            renderCards();
+            updateProgress();
+        }
+
+        function renderCards() {
+            const container = document.getElementById('cards-container');
+            const cards = translations[currentLang].cards;
+            
+            container.innerHTML = cards.map((card, index) => `
+                <div class="card-item ${completedCards.has(index) ? 'completed' : ''}" onclick="openCard(${index})">
+                    <span class="card-number">${index + 1}</span>
+                    <span class="card-title">${card.title}</span>
+                </div>
+            `).join('');
+        }
+
+        function openCard(index) {
+            currentCard = index;
+            const card = translations[currentLang].cards[index];
+            
+            document.getElementById('modal-title').textContent = card.title;
+            document.getElementById('modal-subtitle').textContent = card.subtitle;
+            document.getElementById('modal-body').innerHTML = card.content;
+            
+            const completeBtn = document.getElementById('complete-btn');
+            if (completedCards.has(index)) {
+                completeBtn.disabled = true;
+                completeBtn.textContent = '✓ ' + translations[currentLang].completeBtnText;
+            } else {
+                completeBtn.disabled = false;
+                completeBtn.textContent = translations[currentLang].completeBtnText;
+            }
+            
+            document.getElementById('card-modal').style.display = 'block';
+        }
+
+        function closeModal() {
+            document.getElementById('card-modal').style.display = 'none';
+            currentCard = null;
+        }
+
+        function markComplete() {
+            if (currentCard !== null && !completedCards.has(currentCard)) {
+                completedCards.add(currentCard);
+                updateProgress();
+                renderCards();
+                closeModal();
+            }
+        }
+
+        function updateProgress() {
+            const total = translations[currentLang].cards.length;
+            const completed = completedCards.size;
+            const percentage = Math.round((completed / total) * 100);
+            
+            document.getElementById('progress-fill').style.width = percentage + '%';
+            document.getElementById('progress-text').textContent = 
+                translations[currentLang].progressText + ' ' + completed + '/' + total;
+            document.getElementById('completion-rate').textContent = 
+                percentage + '% ' + translations[currentLang].completionRate;
+            
+            // Check if can submit
+            const studyTime = Math.floor((Date.now() - startTime) / 1000);
+            const submitBtn = document.getElementById('submit-btn');
+            
+            if (completed === total && studyTime >= 360) {
+                submitBtn.disabled = false;
+            } else {
+                submitBtn.disabled = true;
+            }
+        }
+
+        function startTimer() {
+            timerInterval = setInterval(() => {
+                const seconds = Math.floor((Date.now() - startTime) / 1000);
+                const minutes = Math.floor(seconds / 60);
+                const remainingSeconds = seconds % 60;
+                
+                document.getElementById('timer-value').textContent = 
+                    String(minutes).padStart(2, '0') + ':' + String(remainingSeconds).padStart(2, '0');
+                
+                updateProgress();
+            }, 1000);
+        }
+
+        document.getElementById('submit-btn').addEventListener('click', async function() {
+            const employeeName = document.getElementById('employee-name').value.trim();
+            const trainingDate = document.getElementById('training-date').value;
+            
+            if (!employeeName || !trainingDate) {
+                alert('Please fill in employee name and date');
+                return;
+            }
+            
+            const studyTime = Math.floor((Date.now() - startTime) / 1000);
+            const minutes = Math.floor(studyTime / 60);
+            const seconds = studyTime % 60;
+            const timeStr = `${minutes}:${String(seconds).padStart(2, '0')}`;
+            
+            // Prepare data for Google Sheets
+            const data = {
+                employeeName: employeeName,
+                trainingDate: trainingDate,
+                studyTime: timeStr,
+                completedItems: completedCards.size,
+                totalItems: translations[currentLang].cards.length,
+                completionPercentage: Math.round((completedCards.size / translations[currentLang].cards.length) * 100),
+                timestamp: new Date().toISOString()
+            };
+            
+            // Send to Google Sheets
+            try {
+                const response = await fetch(GOOGLE_SCRIPT_URL, {
+                    method: 'POST',
+                    mode: 'no-cors',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify(data)
+                });
+                
+                // Show success modal
+                showSuccessModal(employeeName, trainingDate, timeStr);
+            } catch (error) {
+                console.error('Error submitting data:', error);
+                // Still show success modal even if submission fails
+                showSuccessModal(employeeName, trainingDate, timeStr);
+            }
+        });
+
+        function showSuccessModal(name, date, time) {
+            const t = translations[currentLang];
+            
+            const detailsHTML = `
+                <div class="detail-item">
+                    <span class="detail-label">${t.employeeName}:</span>
+                    <span class="detail-value">${name}</span>
+                </div>
+                <div class="detail-item">
+                    <span class="detail-label">${t.trainingDate}:</span>
+                    <span class="detail-value">${date}</span>
+                </div>
+                <div class="detail-item">
+                    <span class="detail-label">${t.studyTime}:</span>
+                    <span class="detail-value">${time}</span>
+                </div>
+            `;
+            
+            document.getElementById('success-details').innerHTML = detailsHTML;
+            document.getElementById('success-modal').style.display = 'flex';
+            
+            clearInterval(timerInterval);
+        }
+
+        // Close modal when clicking outside
+        window.onclick = function(event) {
+            const modal = document.getElementById('card-modal');
+            if (event.target === modal) {
+                closeModal();
+            }
+        }
+    </script>
+</body>
+</html>
